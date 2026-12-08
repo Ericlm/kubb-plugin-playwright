@@ -1,8 +1,8 @@
-import { addGenerator, defineExtension, Resolver, setMacros, setResolver } from '@kubb/kit'
+import { addMacro, addTemplate, defineExtension, Resolver, setResolver } from '@kubb/kit'
 import { pluginTsName } from '@kubb/plugin-ts'
 import { compatibility } from '../kubb-extension.json'
 import { version } from '../package.json'
-import { playwrightGenerator } from './generators/playwrightGenerator.tsx'
+import { playwrightTemplate } from './templates/playwrightTemplate.tsx'
 import { resolverPlaywright } from './resolvers/resolverPlaywright.ts'
 import type { PluginPlaywright, ResolverPlaywright } from './types.ts'
 
@@ -36,8 +36,8 @@ export const pluginPlaywright = defineExtension<PluginPlaywright>({
     } = options
 
     setResolver(userResolver ? Resolver.merge<ResolverPlaywright>(resolverPlaywright, userResolver) : resolverPlaywright)
-    if (userMacros?.length) setMacros(userMacros)
-    addGenerator(playwrightGenerator)
+    addMacro(...(userMacros ?? []))
+    addTemplate(playwrightTemplate)
 
     return {
       output,

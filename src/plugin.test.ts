@@ -37,9 +37,10 @@ const addPet = {
 
 async function generate({
   paths = { '/pets': { get: getPets } },
+  components,
   tsOptions,
   ...options
-}: { paths?: Record<string, unknown>; tsOptions?: Parameters<typeof pluginTs>[0] } & Options = {}) {
+}: { paths?: Record<string, unknown>; components?: Record<string, unknown>; tsOptions?: Parameters<typeof pluginTs>[0] } & Options = {}) {
   const root = await mkdtemp(fileURLToPath(new URL('../.test-', import.meta.url)))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
   using kubb = createKubb(
@@ -50,9 +51,12 @@ async function generate({
         info: { title: 'Pets', version: '1.0.0' },
         servers: [{ url: 'https://ignored.example.com' }],
         paths,
+        components,
       },
       output: { path: 'generated', defaultBanner: false, format: false, lint: false },
-      plugins: [pluginTs(tsOptions), pluginPlaywright(options)],
+      // plugin-ts 6 inlines operation types by default. Most tests check the imports of exported
+      // operation files, so they ask for that mode explicitly with every plugin-ts version.
+      plugins: [pluginTs({ operations: 'export', ...tsOptions }), pluginPlaywright(options)],
     }),
   )
   const result = await kubb.build()
@@ -135,7 +139,7 @@ test('requires the OpenAPI path type and preserves the typed native response', a
   const { root } = await generate({ paths: { '/pets/{petId}': { get: getPetById } } })
   const source = await readFile(join(root, 'generated/playwright/pwGetPetById.ts'), 'utf8')
   expect(await format(source)).toMatchInlineSnapshot(`
-    "import type { GetPetByIdResponse, GetPetByIdPath } from '../types/GetPetById'
+    "import type { GetPetByIdPath, GetPetByIdResponse } from '../types/GetPetById'
     import type { APIRequestContext, APIResponse } from '@playwright/test'
 
     export function pwGetPetById({
@@ -706,6 +710,48 @@ const pets: GetPetsResponse = await (await testGetPets({ request })).json()
   const request = { fetch: vi.fn() }
   await testGetPets({ request })
   expect(request.fetch).toHaveBeenCalledExactlyOnceWith('/pets', { method: 'GET' })
+})
+
+test('imports operation types from the file plugin-ts renames when a schema has the same name', async () => {
+  const { root, generatedFiles } = await generate({
+    paths: { '/pet': { get: { operationId: 'Pet', parameters: [{ name: 'id', in: 'query', schema: { type: 'string' } }], responses } } },
+    components: { schemas: { Pet: petBody } },
+  })
+  expect(generatedFiles).toContain('types/PetOperation.ts')
+  const source = await readFile(join(root, 'generated/playwright/pwPet.ts'), 'utf8')
+  expect(source).toContain("from '../types/PetOperation'")
+  await typecheck({
+    root,
+    source: `import type { APIRequestContext } from '@playwright/test'
+import { pwPet } from './generated/playwright/pwPet'
+
+declare const request: APIRequestContext
+const pets = await (await pwPet({ request, query: { id: '1' } })).json()
+const names: Array<string> = pets.map(pet => pet.name)
+`,
+  })
+})
+
+test('inlines operation types when plugin-ts writes no operation file', async () => {
+  const { root, generatedFiles } = await generate({
+    paths: { '/pets/{petId}': { get: getPetById } },
+    tsOptions: { operations: 'inline' },
+  })
+  expect(generatedFiles).not.toContain('types/GetPetById.ts')
+  const source = await readFile(join(root, 'generated/playwright/pwGetPetById.ts'), 'utf8')
+  expect(source).not.toContain('../types/')
+  await typecheck({
+    root,
+    source: `import type { APIRequestContext } from '@playwright/test'
+import { pwGetPetById } from './generated/playwright/pwGetPetById'
+
+declare const request: APIRequestContext
+const pets = await (await pwGetPetById({ request, path: { petId: '1' } })).json()
+const names: Array<string> = pets.map(pet => pet.name)
+// @ts-expect-error OpenAPI declares petId as a string.
+pwGetPetById({ request, path: { petId: 1 } })
+`,
+  })
 })
 
 test('applies operation macros in order before generating the request', async () => {

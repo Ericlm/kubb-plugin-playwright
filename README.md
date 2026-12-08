@@ -2,7 +2,7 @@
 
 A community [Kubb](https://kubb.dev) plugin that generates typed Playwright API request helpers from an OpenAPI specification. Each helper calls `request.fetch` and returns the native Playwright `APIResponse`, with a typed `response.json()`.
 
-Requires Node.js 22.22 or newer, Kubb 5.15 or newer, and `@playwright/test` 1.63 or newer.
+Requires Node.js 22.22 or newer, Kubb 5.34 or newer, and `@playwright/test` 1.63 or newer.
 
 ## Installation
 
