@@ -17,6 +17,9 @@ export default defineConfig({
     '**/gen/**',
     '**/CHANGELOG.md',
   ],
+  options: {
+    typeAware: true,
+  },
   rules: {
     'no-shadow-restricted-names': 'off',
     'no-empty-pattern': 'off',
@@ -36,6 +39,7 @@ export default defineConfig({
     'typescript/prefer-function-type': 'error',
     'react/self-closing-comp': 'error',
     'react/no-array-index-key': 'warn',
+    'typescript/no-deprecated': 'warn',
   },
   overrides: [
     {

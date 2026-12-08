@@ -80,6 +80,7 @@
     "kubb": "^5.34.0",
     "oxfmt": "^0.64.0",
     "oxlint": "^1.90.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.9.10",
     "tsdown": "^0.22.14",
     "typescript": "^6.0.3",
