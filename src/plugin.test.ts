@@ -3,7 +3,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { pluginTs } from '@kubb/plugin-ts'
 import { createKubb, defineConfig } from 'kubb'
-import { ast, Diagnostics } from '@kubb/kit'
+import { ast, Diagnostics } from 'kubb/kit'
 import ts from 'typescript'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { format } from '../tests/format.ts'
@@ -760,13 +760,13 @@ test('applies operation macros in order before generating the request', async ()
       {
         name: 'version-path',
         operation(node) {
-          if (ast.isHttpOperationNode(node)) return { ...node, path: `/v2${node.path}` }
+          if (ast.http.isOperation(node)) return { ...node, path: `/v2${node.path}` }
         },
       },
       {
         name: 'preview-request',
         operation(node) {
-          if (ast.isHttpOperationNode(node)) return { ...node, path: node.path.replace('/v2/', '/preview/'), method: 'POST' }
+          if (ast.http.isOperation(node)) return { ...node, path: node.path.replace('/v2/', '/preview/'), method: 'POST' }
         },
       },
     ],

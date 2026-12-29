@@ -17,7 +17,7 @@ Pass these options to `pluginPlaywright()`. All of them are optional, and shared
 
 A custom `output` replaces the default object, so add `barrel: { type: 'named' }` to keep named exports. When an `override` sets `output`, also set `output.mode`, because Kubb does not infer it again.
 
-`Options`, `PluginPlaywright`, and `ResolverPlaywright` are exported by `kubb-plugin-playwright`. The shared option types come from `@kubb/kit`.
+`Options`, `PluginPlaywright`, and `ResolverPlaywright` are exported by `kubb-plugin-playwright`. The shared option types come from `kubb/kit`.
 
 ## Option details
 

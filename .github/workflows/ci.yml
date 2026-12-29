@@ -60,7 +60,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm add -D kubb@latest @kubb/adapter-oas@latest && pnpm add @kubb/kit@latest @kubb/renderer-jsx@latest @kubb/plugin-ts@latest
-      - run: pnpm list kubb @kubb/kit @kubb/plugin-ts
+      - run: pnpm add -D kubb@latest @kubb/adapter-oas@latest && pnpm add @kubb/plugin-ts@latest
+      - run: pnpm list kubb @kubb/plugin-ts
       - run: pnpm typecheck
       - run: pnpm test

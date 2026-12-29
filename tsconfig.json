@@ -21,7 +21,7 @@
     "noErrorTruncation": true,
 
     "jsx": "react-jsx",
-    "jsxImportSource": "@kubb/renderer-jsx",
+    "jsxImportSource": "kubb/jsx",
     "types": ["node"]
   },
   "include": ["src/**/*", "tests/**/*", "./package.json", "./kubb-extension.json", "./tsdown.config.ts", "./vitest.config.ts"],

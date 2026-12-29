@@ -1,10 +1,10 @@
-import { addMacro, addTemplate, defineExtension, Resolver, setResolver } from '@kubb/kit'
+import { defineExtension, Resolver } from 'kubb/kit'
 import { pluginTsName } from '@kubb/plugin-ts'
 import { compatibility } from '../kubb-extension.json'
 import { version } from '../package.json'
 import { playwrightTemplate } from './templates/playwrightTemplate.tsx'
 import { resolverPlaywright } from './resolvers/resolverPlaywright.ts'
-import type { PluginPlaywright, ResolverPlaywright } from './types.ts'
+import type { PluginPlaywright } from './types.ts'
 
 /**
  * Identifies the Playwright plugin in the Kubb driver.
@@ -35,17 +35,11 @@ export const pluginPlaywright = defineExtension<PluginPlaywright>({
       macros: userMacros,
     } = options
 
-    setResolver(userResolver ? Resolver.merge<ResolverPlaywright>(resolverPlaywright, userResolver) : resolverPlaywright)
-    addMacro(...(userMacros ?? []))
-    addTemplate(playwrightTemplate)
-
     return {
-      output,
-      group: group ?? null,
-      exclude,
-      include,
-      override,
-      baseURL,
+      options: { output, group: group ?? null, exclude, include, override, baseURL },
+      resolver: Resolver.merge(resolverPlaywright, userResolver),
+      macros: userMacros,
+      templates: [playwrightTemplate],
     }
   },
 })

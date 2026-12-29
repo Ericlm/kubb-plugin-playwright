@@ -1,4 +1,4 @@
-import type { ast } from '@kubb/kit'
+import type { ast } from 'kubb/kit'
 
 /**
  * Returns the operation's parameters declared in `location`. A malformed spec can declare the same
