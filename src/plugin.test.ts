@@ -3,7 +3,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { pluginTs } from '@kubb/plugin-ts'
 import { createKubb, defineConfig } from 'kubb'
-import { ast, Diagnostics } from 'kubb/kit'
+import { ast } from 'kubb/kit'
 import ts from 'typescript'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { format } from '../tests/format.ts'
@@ -43,7 +43,7 @@ async function generate({
 }: { paths?: Record<string, unknown>; components?: Record<string, unknown>; tsOptions?: Parameters<typeof pluginTs>[0] } & Options = {}) {
   const root = await mkdtemp(fileURLToPath(new URL('../.test-', import.meta.url)))
   onTestFinished(() => rm(root, { recursive: true, force: true }))
-  using kubb = createKubb(
+  const kubb = createKubb(
     defineConfig({
       root,
       input: {
@@ -59,8 +59,8 @@ async function generate({
       plugins: [pluginTs({ operations: 'export', ...tsOptions }), pluginPlaywright(options)],
     }),
   )
-  const result = await kubb.build()
-  expect(Diagnostics.hasError(result.diagnostics)).toBe(false)
+  const result = await kubb.generate({ throwOnError: false })
+  expect(result.success).toBe(true)
   const files = result.files.filter((file) => file.path.includes('/playwright/') && file.baseName !== 'index.ts').map((file) => file.baseName)
   return { root, files, generatedFiles: result.files.map((file) => relative(join(root, 'generated'), file.path)) }
 }
