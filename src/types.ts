@@ -1,4 +1,4 @@
-import type { ast, Exclude, Group, Include, Output, OutputOptions, Override, PluginType, Resolver, ResolverPatch } from '@kubb/kit'
+import type { ast, Filter, Group, Output, OutputOptions, Override, PluginType, Resolver, ResolverPatch } from 'kubb/kit'
 
 /**
  * Naming and file resolution for Playwright helpers.
@@ -19,11 +19,11 @@ export type Options = OutputOptions & {
   /**
    * Skips operations matching at least one filter, including operations selected by include.
    */
-  exclude?: Array<Exclude>
+  exclude?: Array<Filter>
   /**
    * Generates only operations matching at least one filter.
    */
-  include?: Array<Include>
+  include?: Array<Filter>
   /**
    * Applies the first matching rule's options to an operation.
    * Specify output.mode when overriding output; Kubb replaces the output object without inferring its mode again.
@@ -45,8 +45,8 @@ export type Options = OutputOptions & {
 export type ResolvedOptions = {
   output: Output
   group: Group | null
-  exclude: Array<Exclude>
-  include: Array<Include> | undefined
+  exclude: Array<Filter>
+  include: Array<Filter> | undefined
   override: Array<Override<ResolvedOptions>>
   baseURL: Options['baseURL']
 }

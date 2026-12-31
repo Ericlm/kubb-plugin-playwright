@@ -1,5 +1,5 @@
-import { File, Function, type KubbReactNode } from '@kubb/renderer-jsx'
-import type { ast } from '@kubb/kit'
+import { Function, type KubbReactNode } from 'kubb/jsx'
+import { ast } from 'kubb/kit'
 import { getParameters } from '../utils/parameters.ts'
 
 type Props = {
@@ -16,7 +16,10 @@ type Props = {
 
 function isNativeValue({ schema, types = ['string', 'number', 'integer', 'boolean'] }: { schema: ast.SchemaNode; types?: Array<string> }): boolean {
   if (schema.nullable || schema.nullish || schema.type === 'blob') return false
-  if (schema.type === 'ref') return schema.schema ? isNativeValue({ schema: schema.schema, types }) : false
+  if (schema.type === 'ref') {
+    const target = ast.ref.getTarget(schema)
+    return target ? isNativeValue({ schema: target, types }) : false
+  }
   if ((schema.type === 'date' || schema.type === 'time') && schema.representation === 'date') return false
   return types.includes(schema.primitive ?? schema.type)
 }
@@ -85,7 +88,7 @@ for (const [key, value] of Object.entries(query ?? {})) {
     const mediaType = contentType?.split(';')[0]?.trim().toLowerCase()
     const isForm = mediaType === 'application/x-www-form-urlencoded' || mediaType === 'multipart/form-data'
     let schema = node.requestBody?.content?.[0]?.schema
-    if (schema?.type === 'ref') schema = schema.schema ?? undefined
+    if (schema?.type === 'ref') schema = ast.ref.getTarget(schema) ?? undefined
     const needsFormData =
       isForm &&
       (schema?.type !== 'object' ||
@@ -119,10 +122,8 @@ if (body !== undefined) {
 })`)
 
   return (
-    <File.Source name={name} isIndexable isExportable>
-      <Function name={name} export params={`{ ${names.join(', ')} }: { ${types.join('; ')} }`} returnType={`Promise<APIResponse<${responseType}>>`}>
-        {statements.join('\n\n')}
-      </Function>
-    </File.Source>
+    <Function name={name} export params={`{ ${names.join(', ')} }: { ${types.join('; ')} }`} returnType={`Promise<APIResponse<${responseType}>>`}>
+      {statements.join('\n\n')}
+    </Function>
   )
 }

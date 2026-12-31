@@ -1,6 +1,6 @@
 import { pluginTsName } from '@kubb/plugin-ts'
-import { File } from '@kubb/renderer-jsx'
-import { ast, code, defineTemplate } from '@kubb/kit'
+import { File } from 'kubb/jsx'
+import { ast, code, defineTemplate } from 'kubb/kit'
 import { Request } from '../components/Request.tsx'
 import type { PluginPlaywright } from '../types.ts'
 import { getParameters } from '../utils/parameters.ts'
@@ -11,7 +11,7 @@ import { getParameters } from '../utils/parameters.ts'
 export const playwrightTemplate = defineTemplate<PluginPlaywright>({
   kind: 'Operation',
   render(node, ctx) {
-    if (!ast.isHttpOperationNode(node) || node.parameters.some((param) => param.in === 'cookie')) return null
+    if (!ast.http.isOperation(node) || node.parameters.some((param) => param.in === 'cookie')) return null
 
     const content = node.requestBody?.content?.[0]
     const mediaType = content?.contentType.split(';')[0]?.trim().toLowerCase()

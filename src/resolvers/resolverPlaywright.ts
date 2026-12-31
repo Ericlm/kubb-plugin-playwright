@@ -1,4 +1,4 @@
-import { camelCase, createResolver } from '@kubb/kit'
+import { casing, createResolver } from 'kubb/kit'
 import type { PluginPlaywright } from '../types.ts'
 
 /**
@@ -8,11 +8,11 @@ import type { PluginPlaywright } from '../types.ts'
 export const resolverPlaywright = createResolver<PluginPlaywright>({
   pluginName: 'plugin-playwright',
   name(name) {
-    return camelCase(name, { prefix: 'pw' })
+    return casing.camel(name, { prefix: 'pw' })
   },
   file: {
     baseName({ name, extname }) {
-      return `${camelCase(name, { prefix: 'pw' })}${extname}`
+      return `${casing.camel(name, { prefix: 'pw' })}${extname}`
     },
   },
 })
